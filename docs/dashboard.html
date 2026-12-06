@@ -2,12 +2,12 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <!-- Библиотека Telegram Mini Apps -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="js/theme.js?v=20261025-3"></script>
   <title>Главная — Subly</title>
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.svg?v=20261206" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -16,13 +16,14 @@
   <link rel="stylesheet" href="css/layout.css?v=20261025-3">
   <link rel="stylesheet" href="css/pages.css?v=20261025-3">
   <link rel="stylesheet" href="css/animations.css?v=20261025-3">
+  <link rel="stylesheet" href="css/compact.css?v=20261206">
 </head>
-<body>
+<body class="subly-compact subly-dashboard">
   <div class="app">
 
     <!-- Боковое меню (одинаковое на всех страницах приложения) -->
     <aside class="sidebar">
-      <a href="dashboard.html" class="logo"><span class="logo-mark"><i data-icon="repeat" data-size="16"></i></span>Subly</a>
+      <a href="dashboard.html" class="logo"><img class="compact-logo" src="favicon.svg?v=20261206" width="34" height="34" alt="">Subly</a>
 
       <!-- Кнопка быстрого поиска (то же самое — сочетание Ctrl+K) -->
       <button class="search-trigger" data-palette aria-label="Поиск">
@@ -103,50 +104,21 @@
           </div>
         </article>
 
-        <div class="kpis">
-          <article class="card kpi reveal" style="--i:2">
-            <div class="kpi-label"><i data-icon="calendar" data-size="16"></i>Ближайшее списание</div>
-            <div class="kpi-num" id="st-next">—</div>
-            <div class="kpi-hint" id="st-next-hint">&nbsp;</div>
-          </article>
-          <article class="card kpi reveal" style="--i:3">
-            <div class="kpi-label"><i data-icon="repeat" data-size="16"></i>Активные подписки</div>
-            <div class="kpi-num" id="st-active">—</div>
-            <div class="kpi-hint" id="st-active-hint">&nbsp;</div>
-          </article>
-          <article class="card kpi reveal" style="--i:4">
-            <div class="kpi-label"><i data-icon="chart" data-size="16"></i>В среднем в месяц</div>
-            <div class="kpi-num" id="st-avg">—</div>
-            <div class="kpi-hint" id="st-avg-hint">&nbsp;</div>
-          </article>
-        </div>
       </section>
 
-      <!-- Серии и достижения (страница achievements.html) -->
-      <a class="card streak-strip hidden reveal" style="--i:5" href="achievements.html" id="streak-strip">
-        <span class="ss-item"><span class="streak-icon si-fire"><i data-icon="flame" data-size="16"></i></span>
-          <span><b id="ss-visit">0</b> <span class="muted" id="ss-visit-l">дней подряд</span></span></span>
-        <span class="ss-item"><span class="streak-icon si-budget"><i data-icon="target" data-size="16"></i></span>
-          <span><b id="ss-budget">0</b> <span class="muted" id="ss-budget-l">месяцев в бюджете</span></span></span>
-        <span class="ss-item"><span class="streak-icon si-ach"><i data-icon="trophy" data-size="16"></i></span>
-          <span><b id="ss-ach">0/16</b> <span class="muted">наград</span></span></span>
-        <i data-icon="chevronR" data-size="16"></i>
-      </a>
-
-      <!-- Ближайшие 14 дней: лента с днями списаний -->
-      <section class="card upcoming reveal" style="--i:5">
-        <div class="card-head">
-          <h2 class="h3">Ближайшие 14 дней</h2>
-          <span class="small muted" id="up-total"></span>
+      <section class="card compact-soon" aria-labelledby="compact-soon-title">
+        <div class="compact-section-head">
+          <h2 class="h3" id="compact-soon-title">Скоро спишется</h2>
+          <button type="button" class="btn btn-ghost compact-calendar" id="compact-calendar" aria-expanded="false" aria-controls="compact-calendar-panel">Календарь</button>
         </div>
-        <div class="days" id="days"></div>
-      </section>
-
-      <!-- Совет по экономии -->
-      <section class="tip hidden reveal" style="--i:6" id="tip">
-        <div class="tip-icon"><i data-icon="alert" data-size="18"></i></div>
-        <p class="medium" id="tip-text"></p>
-        <a href="categories.html">Сравнить <i data-icon="chevronR" data-size="16"></i></a>
+        <div id="compact-soon-list" aria-live="polite"><p class="muted compact-empty">Загружаем списания…</p></div>
+        <div class="upcoming compact-calendar-panel" id="compact-calendar-panel" hidden>
+          <div class="compact-section-head">
+            <h3 class="h3">Ближайшие 14 дней</h3>
+            <span class="small muted" id="up-total"></span>
+          </div>
+          <div class="days" id="days"></div>
+        </div>
       </section>
 
       <!-- Список подписок -->
@@ -176,6 +148,45 @@
         </div>
         <div class="empty hidden" id="list-nothing"><i data-icon="search" data-size="28"></i><div>Ничего не найдено</div></div>
       </section>
+      <details class="card compact-details">
+        <summary>Подробнее о расходах</summary>
+        <div class="kpis">
+          <article class="card kpi reveal" style="--i:2">
+            <div class="kpi-label"><i data-icon="calendar" data-size="16"></i>Ближайшее списание</div>
+            <div class="kpi-num" id="st-next">—</div>
+            <div class="kpi-hint" id="st-next-hint">&nbsp;</div>
+          </article>
+          <article class="card kpi reveal" style="--i:3">
+            <div class="kpi-label"><i data-icon="repeat" data-size="16"></i>Активные подписки</div>
+            <div class="kpi-num" id="st-active">—</div>
+            <div class="kpi-hint" id="st-active-hint">&nbsp;</div>
+          </article>
+          <article class="card kpi reveal" style="--i:4">
+            <div class="kpi-label"><i data-icon="chart" data-size="16"></i>В среднем в месяц</div>
+            <div class="kpi-num" id="st-avg">—</div>
+            <div class="kpi-hint" id="st-avg-hint">&nbsp;</div>
+          </article>
+        </div>
+      </details>
+
+      <!-- Серии и достижения (страница achievements.html) -->
+      <a class="card streak-strip hidden reveal" style="--i:5" href="achievements.html" id="streak-strip">
+        <span class="ss-item"><span class="streak-icon si-fire"><i data-icon="flame" data-size="16"></i></span>
+          <span><b id="ss-visit">0</b> <span class="muted" id="ss-visit-l">дней подряд</span></span></span>
+        <span class="ss-item"><span class="streak-icon si-budget"><i data-icon="target" data-size="16"></i></span>
+          <span><b id="ss-budget">0</b> <span class="muted" id="ss-budget-l">месяцев в бюджете</span></span></span>
+        <span class="ss-item"><span class="streak-icon si-ach"><i data-icon="trophy" data-size="16"></i></span>
+          <span><b id="ss-ach">0/16</b> <span class="muted">наград</span></span></span>
+        <i data-icon="chevronR" data-size="16"></i>
+      </a>
+
+      <!-- Совет по экономии -->
+      <section class="tip hidden reveal" style="--i:6" id="tip">
+        <div class="tip-icon"><i data-icon="alert" data-size="18"></i></div>
+        <p class="medium" id="tip-text"></p>
+        <a href="categories.html">Сравнить <i data-icon="chevronR" data-size="16"></i></a>
+      </section>
+
     </main>
   </div>
 
@@ -201,6 +212,7 @@
       <div class="name">
         <div class="medium" data-f="name"></div>
         <div class="small muted" data-f="meta"></div>
+        <div class="small compact-row-due" data-f="mobile-due"></div>
       </div>
       <div class="date">
         <div class="medium" data-f="date"></div>
@@ -334,7 +346,7 @@
   <script src="js/cancel-guides.js?v=20261025-3"></script>
   <script src="js/palette.js?v=20261025-3"></script>
   <script src="js/subscription-form.js?v=20261025-3"></script>
-  <script src="js/dashboard.js?v=20261025-3"></script>
+  <script src="js/dashboard.js?v=20261206"></script>
   <script>initDashboard();</script>
 </body>
 </html>

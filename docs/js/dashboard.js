@@ -33,6 +33,13 @@ async function initDashboard() {
     renderList();
   }));
 
+  const calendar = $('#compact-calendar');
+  calendar.addEventListener('click', () => {
+    const panel = $('#compact-calendar-panel');
+    panel.hidden = !panel.hidden;
+    calendar.setAttribute('aria-expanded', String(!panel.hidden));
+  });
+
   const params = new URLSearchParams(location.search);
   if (params.has('welcome')) toast('Аккаунт создан! Добавьте первую подписку');
   if (params.size) history.replaceState(null, '', 'dashboard.html');
@@ -45,6 +52,7 @@ async function loadDashboard() {
   try {
     Dash.data = await api('/api/dashboard');
   } catch (err) {
+    if (!Dash.data) $('#compact-soon-list').textContent = 'Не удалось загрузить ближайшие списания.';
     toast(err.message, 'error');
     return;
   }
@@ -63,6 +71,7 @@ async function loadDashboard() {
   renderList();
   renderSegments();
   renderUpcoming();
+  renderCompactSoon();
   renderTip();
   Achievements.renderStrip();
   Dash.firstLoad = false;
@@ -146,6 +155,10 @@ function renderList() {
   $('#list-empty').classList.toggle('hidden', all.length > 0);
   $('#list-nothing').classList.toggle('hidden', !(all.length > 0 && list.length === 0));
   renderSubRows($('#list'), shown, loadDashboard, Dash.firstLoad);
+  $$('.compact-row-due', $('#list')).forEach((el, i) => {
+    const sub = shown[i];
+    el.textContent = sub.isActive ? Fmt.date(sub.nextPaymentDate) : 'На паузе';
+  });
 
   const foot = $('#list-foot');
   foot.classList.toggle('hidden', list.length <= LIST_LIMIT);
@@ -236,6 +249,45 @@ function renderUpcoming() {
   $('#up-total').textContent = count
     ? `${count} ${plural(count, 'списание', 'списания', 'списаний')} · ${Fmt.money(total)}`
     : 'списаний нет';
+}
+
+// Three real upcoming charges. The full calendar below keeps its existing logic.
+function renderCompactSoon() {
+  const root = $('#compact-soon-list');
+  const soon = Dash.data.subscriptions
+    .filter((s) => s.isActive && s.daysUntilPayment >= 0)
+    .sort((a, b) => a.daysUntilPayment - b.daysUntilPayment ||
+      String(a.name).localeCompare(String(b.name), 'ru'))
+    .slice(0, 3);
+
+  if (!soon.length) {
+    const p = document.createElement('p');
+    p.className = 'muted compact-empty';
+    p.textContent = 'Нет предстоящих списаний.';
+    root.replaceChildren(p);
+    return;
+  }
+  root.replaceChildren(...soon.map((s) => {
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'compact-charge';
+    const tile = document.createElement('span');
+    tile.className = 'tile compact-charge-icon';
+    tile.style.backgroundColor = catColor(s.categoryColor);
+    tile.innerHTML = icon(s.categoryIcon, 17);
+    tile.setAttribute('aria-hidden', 'true');
+    const copy = document.createElement('span');
+    const name = document.createElement('strong');
+    name.textContent = s.name;
+    const when = document.createElement('small');
+    when.textContent = Fmt.daysLeft(s.daysUntilPayment) + ' · ' + Fmt.date(s.nextPaymentDate);
+    copy.append(name, when);
+    const price = document.createElement('strong');
+    price.textContent = Fmt.money(s.price);
+    row.append(tile, copy, price);
+    row.addEventListener('click', () => openSubscriptionForm({ sub: s, onSaved: loadDashboard }));
+    return row;
+  }));
 }
 
 // ---------- Совет ----------

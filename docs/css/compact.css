@@ -1,0 +1,76 @@
+.subly-compact .logo { gap: 9px; font-size: 22px; letter-spacing: -.055em; }
+.subly-compact .compact-logo { display: block; flex: 0 0 34px; border-radius: 8px; }
+.subly-compact .main { gap: 14px; }
+.subly-compact .main .card { border-radius: 18px; }
+.subly-compact .page-head .h1 { letter-spacing: -.055em; }
+.subly-compact .btn { border-radius: 12px; }
+.subly-compact .modal { border-radius: 20px; }
+.subly-dashboard .overview { display: block; }
+.subly-dashboard .hero {
+  isolation: isolate; overflow: hidden; position: relative; border-color: transparent;
+  background: linear-gradient(120deg, #241a52, #3a2a82); color: #fff;
+}
+.subly-dashboard .hero::after {
+  content: ""; z-index: -1; position: absolute; width: 164px; height: 164px; right: -28px; top: -66px;
+  border: 1px solid #ffffff25; border-radius: 50%; box-shadow: 0 0 0 17px #ffffff12, 0 0 0 35px #ffffff09;
+}
+.subly-dashboard .hero-top, .subly-dashboard .hero .muted,
+.subly-dashboard .hero .seg-legend .faint { color: #ece5ff; }
+.subly-dashboard .hero-hint { color: #29330f; background: #c8f169; white-space: normal; }
+.subly-dashboard .hero-hint :is(.c-warning,.c-success) { color: inherit; }
+.subly-dashboard .hero-foot { border-color: #ffffff31; }
+.subly-dashboard .hero .c-danger { color: #ffb0bb; }
+.subly-dashboard .hero .seg { background: #ffffff26; height: 7px; }
+.subly-dashboard .hero .seg > span { min-height: 7px; }
+.subly-dashboard .hero .seg-legend a { color: #fff; }
+.subly-dashboard .hero-num { font-variant-numeric: tabular-nums; letter-spacing: -.068em; }
+.subly-dashboard .compact-soon { padding: 11px 15px 7px; }
+.compact-section-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.compact-section-head h2, .compact-section-head h3 { margin: 0; }
+.compact-calendar { color: var(--accent); min-height: 44px; }
+.compact-calendar-panel { margin: 8px 0; padding: 12px 0 4px; border-top: 1px solid var(--border); }
+.compact-calendar-panel[hidden] { display: none; }
+.compact-charge {
+  display: grid; width: 100%; grid-template-columns: 35px minmax(0,1fr) max-content; gap: 9px;
+  align-items: center; text-align: left; min-height: 55px; border: 0; border-top: 1px solid var(--border);
+  background: transparent; padding: 7px 1px; color: var(--ink); cursor: pointer;
+}
+.compact-charge:first-child { border-top: 0; }
+.compact-charge:hover { background: var(--bg-hover); }
+.compact-charge:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 8px; }
+.compact-charge .tile { width: 34px; height: 34px; border-radius: 10px; }
+.compact-charge small { color: var(--ink-2); display: block; margin-top: 2px; }
+.compact-charge strong { font-size: 14px; overflow-wrap: anywhere; }
+.compact-charge > strong { text-align: right; white-space: nowrap; }
+.compact-empty { margin: 8px 0 13px; }
+.compact-details { padding: 12px 14px; }
+.compact-details summary { font-weight: 650; cursor: pointer; min-height: 28px; }
+.compact-details .kpis { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); grid-template-rows: none; margin-top: 9px; }
+.compact-row-due { display: none; }
+.subly-profile .p-field .overline { font-size: 12px; }
+.subly-profile .p-field .col-text { overflow-wrap: anywhere; }
+@media (max-width: 900px) {
+  .subly-compact .main { padding: 12px 13px calc(94px + env(safe-area-inset-bottom, 0px)); }
+  .subly-compact .sidebar .nav {
+    left: 10px; right: 10px; bottom: max(8px,env(safe-area-inset-bottom,0px));
+    padding: 4px; border: 1px solid var(--border-strong); border-radius: 18px;
+    background: color-mix(in srgb,var(--bg-surface) 90%,transparent); backdrop-filter: blur(16px);
+  }
+  .subly-compact .sidebar .nav a { min-height: 48px; }
+  .subly-dashboard .page-head { column-gap: 6px; row-gap: 5px; }
+  .subly-dashboard .page-head .titles { min-width: 0; flex: 1 1 120px; }
+  .subly-dashboard .page-head .h1 { font-size: clamp(18px, 5.2vw, 26px); overflow-wrap: anywhere; }
+  .subly-dashboard .page-head #bell { width: 38px; min-height: 42px; flex-shrink: 0; }
+  .subly-dashboard .page-head #add-btn { flex: 0 0 auto; padding: 0 9px; min-height: 43px; font-size: 13px; }
+  .subly-dashboard .page-head #today-line { font-size: 12px; }
+  .subly-dashboard .hero { padding: 14px; gap: 7px; }
+  .subly-dashboard .hero-num { font-size: clamp(30px,8vw,42px); }
+  .subly-dashboard .hero-foot { gap: 8px; margin-top: 1px; padding-top: 8px; }
+  .subly-dashboard .hero-foot .caption { font-size: 11.5px; line-height: 1.25; }
+  .subly-dashboard .hero-foot .medium { font-size: 12px; overflow-wrap: anywhere; }
+  .subly-dashboard .compact-row-due { display: block; color: var(--ink-2); }
+  .subly-dashboard .sub-row .price { width: auto; min-width: 48px; }
+}
+@media (max-width: 540px) {
+  .compact-details .kpis { grid-template-columns: minmax(0,1fr); gap: 6px; }
+}
