@@ -36,11 +36,24 @@ const Store = (() => {
       });
     },
     async read() {
-      const count = Number(await cloud.call('getItem', `${KEY}_n`)) || 0;
-      if (!count) return null;
+      const marker = await cloud.call('getItem', `${KEY}_n`);
+      if (marker === '' || marker === null || marker === undefined) {
+        const keys = await cloud.call('getKeys');
+        if (!Array.isArray(keys) || keys.some((key) => String(key).startsWith(KEY + '_'))) {
+          throw new Error('Unconfirmed empty CloudStorage');
+        }
+        return null;
+      }
+      const count = Number(marker);
+      if (typeof marker !== 'string' || !/^[1-9]\d*$/.test(marker) || !Number.isSafeInteger(count) || count > 1023) {
+        throw new Error('Invalid CloudStorage chunk count');
+      }
       const keys = Array.from({ length: count }, (_, i) => `${KEY}_${i}`);
       const parts = await cloud.call('getItems', keys);
-      return keys.map((k) => parts[k] || '').join('');
+      if (!parts || keys.some((key) => typeof parts[key] !== 'string' || !parts[key].length)) {
+        throw new Error('Incomplete CloudStorage data');
+      }
+      return keys.map((key) => parts[key]).join('');
     },
     async write(text) {
       const chunks = text.match(new RegExp(`[\\s\\S]{1,${CHUNK}}`, 'g')) || [''];
@@ -60,7 +73,7 @@ const Store = (() => {
   };
 
   const local = {
-    async read() { try { return localStorage.getItem(KEY + '_data'); } catch { return null; } },
+    async read() { return localStorage.getItem(KEY + '_data'); },
     async write(text) { try { localStorage.setItem(KEY + '_data', text); } catch { /* нет места или запрещено */ } },
     async clear() { try { localStorage.removeItem(KEY + '_data'); } catch { /* ignore */ } },
   };
@@ -154,24 +167,45 @@ const Store = (() => {
   let loading = null;
   function load() {
     if (state) return Promise.resolve(state);
-    if (!loading) loading = loadOnce();
+    if (!loading) loading = loadOnce().finally(() => { loading = null; });
     return loading;
   }
 
   async function loadOnce() {
     if (state) return state;
-    // Пока открыта вкладка, держим копию в sessionStorage — переходы между страницами быстрее
+    // Session copies are an optional fast path, never a reason to reset storage.
     try {
       const cached = sessionStorage.getItem(`${KEY}_cache_${USER_KEY}`);
-      if (cached) { state = JSON.parse(cached); migrate(); return state; }
-    } catch { /* ignore */ }
-    let text = null;
-    try { text = await backend.read(); } catch { text = null; }
-    state = text ? JSON.parse(text) : emptyState();
+      if (cached) {
+        state = decodeState(cached);
+        migrate();
+        return state;
+      }
+    } catch { /* a bad cache must fall through to the authoritative read */ }
+    let raw, next;
+    try {
+      raw = await backend.read();
+      next = raw === null ? emptyState() : decodeState(raw);
+    } catch {
+      throw new Error('Не удалось загрузить сохранённые данные. Попробуйте ещё раз.');
+    }
+    // Do not publish an in-memory copy until initialization has succeeded.
+    if (raw === null) await backend.write(JSON.stringify(next));
+    state = next;
     migrate();
-    if (!text) await save();
     cacheSession();
     return state;
+  }
+
+  function decodeState(raw) {
+    const value = JSON.parse(raw);
+    if (!value || value.v !== 1 || !Number.isSafeInteger(value.nextId) ||
+        !value.user || typeof value.user.name !== 'string' ||
+        !Array.isArray(value.subscriptions) || !Array.isArray(value.categories) ||
+        !Array.isArray(value.payments)) {
+      throw new Error('Invalid saved Subly data');
+    }
+    return value;
   }
 
   function cacheSession() {

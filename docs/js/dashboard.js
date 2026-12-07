@@ -23,14 +23,14 @@ async function initDashboard() {
 
   $('#add-btn').addEventListener('click', () => openSubscriptionForm({ onSaved: loadDashboard }));
   $('#empty-add').addEventListener('click', () => openSubscriptionForm({ onSaved: loadDashboard }));
-  $('#search').addEventListener('input', (e) => { Dash.query = e.target.value.trim().toLowerCase(); renderList(); });
-  $('#bell').addEventListener('click', (e) => { e.stopPropagation(); showUpcomingMenu(e.currentTarget); });
-  $('#toggle-all').addEventListener('click', () => { Dash.expanded = !Dash.expanded; renderList(); });
+  $('#search').addEventListener('input', (e) => { Dash.query = e.target.value.trim().toLowerCase(); if (Dash.data) renderList(); });
+  $('#bell').addEventListener('click', (e) => { e.stopPropagation(); if (Dash.data) showUpcomingMenu(e.currentTarget); });
+  $('#toggle-all').addEventListener('click', () => { Dash.expanded = !Dash.expanded; if (Dash.data) renderList(); });
   $$('.chip[data-filter]').forEach((chip) => chip.addEventListener('click', () => {
     Dash.filter = chip.dataset.filter;
     Dash.expanded = false;
     $$('.chip[data-filter]').forEach((c) => c.classList.toggle('active', c === chip));
-    renderList();
+    if (Dash.data) renderList();
   }));
 
   const calendar = $('#compact-calendar');
@@ -52,7 +52,20 @@ async function loadDashboard() {
   try {
     Dash.data = await api('/api/dashboard');
   } catch (err) {
-    if (!Dash.data) $('#compact-soon-list').textContent = 'Не удалось загрузить ближайшие списания.';
+    if (!Dash.data) {
+      const notice = document.createElement('p');
+      notice.className = 'muted compact-empty';
+      notice.textContent = 'Не удалось загрузить сохранённые данные.';
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.className = 'btn btn-secondary';
+      retry.textContent = 'Повторить';
+      retry.addEventListener('click', async () => {
+        retry.disabled = true;
+        await loadDashboard();
+      });
+      $('#compact-soon-list').replaceChildren(notice, retry);
+    }
     toast(err.message, 'error');
     return;
   }
